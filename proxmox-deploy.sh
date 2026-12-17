@@ -312,18 +312,27 @@ cmd_status() {
 # ---------------------------------------------------------------------------
 usage() {
   cat <<EOF
-Usage: $0 {install|update|rebuild|status}
+Usage: $0 [install|update|rebuild|status]
 
-  install   Fresh install: prerequisites, Node.js, app, build, nginx
-  update    Pull latest code and rebuild (run from alongside todo-app/)
-  rebuild   Rebuild the production bundle only
-  status    Show installation status
+  (no args)   Full install: prerequisites, Node.js, app, build, nginx
+              (if already installed, performs an update instead)
+  install     Fresh install
+  update      Update an existing installation and rebuild
+  rebuild     Rebuild the production bundle only
+  status      Show installation status
 
 EOF
   exit 1
 }
 
-ACTION="${1:-}"
+ACTION="${1:-install}"
+
+# If already installed and no explicit action given, treat as an update.
+if [[ "${ACTION}" == "install" && -d "${APP_DIR}" ]]; then
+  ACTION="update"
+  warn "${APP_DIR} already exists; performing update instead of fresh install."
+fi
+
 case "${ACTION}" in
   install)  cmd_install ;;
   update)   cmd_update ;;
